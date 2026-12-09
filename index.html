@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>27code｜宿曜×易経 意思決定コード診断</title>
+  <meta name="description" content="45秒で自分の気質と今の局面（6bit）を可視化。平安の宿曜27宿と古代の易経64卦を現代語に翻訳した、自分の足で決断するための参謀メモ。" />
+
+  <!-- OGP設定（独自ドメイン取得後にURLを差し替えてください） -->
+  <meta property="og:title" content="27code｜宿曜×易経 意思決定コード診断" />
+  <meta property="og:description" content="45秒で自分の気質と今の局面（6bit）を可視化。自分の足で決断するための参謀メモ。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://27code.vercel.app/" />
+  <meta property="og:image" content="https://27code.vercel.app/ogp.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="27code｜宿曜×易経 意思決定コード診断" />
+  <meta name="twitter:description" content="45秒で自分の気質と今の局面（6bit）を可視化。自分の足で決断するための参謀メモ。" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-washi: #F7F5F0;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #EFECE5;
+      --ink-main: #1A1A1A;
+      --ink-sub: #5A5852;
+      --ink-muted: #8C8980;
+      --border: #DDD9CE;
+      --border-strong: #B8B3A6;
+      --stance-seme: #A63429;     /* 朱：攻め */
+      --stance-mamori: #2B4C7E;   /* 藍：守り */
+      --stance-totonoe: #2F5D50;  /* 深緑：整え */
+      --stance-tenkan: #5E5D58;   /* 鈍色：転換 */
+      --line-green: #2F5D50;
+      --serif: 'Shippori Mincho', 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-washi);
+      color: var(--ink-main);
+      font-family: var(--serif);
+      line-height: 1.75;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      background-image: radial-gradient(rgba(26,26,26,0.03) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 24px 20px 80px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0 28px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 1.35rem;
+      letter-spacing: 0.14em;
+      color: var(--ink-main);
+    }
+
+    .brand-sub {
+      font-family: var(--sans);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .step-indicator {
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+    }
+
+    /* Views */
+    .view { display: none; animation: fadeIn 0.45s ease; }
+    .view.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography */
+    .eyebrow {
+      font-family: var(--sans);
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      font-weight: 600;
+      line-height: 1.45;
+      margin-bottom: 14px;
+      letter-spacing: 0.03em;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .lead {
+      font-size: 0.92rem;
+      color: var(--ink-sub);
+      margin-bottom: 28px;
+    }
+
+    /* Card */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 24px 20px;
+      margin-bottom: 20px;
+    }
+
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .panel-desc {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+    }
+
+    /* Era Quick Jump */
+    .era-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .era-btn {
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      padding: 5px 10px;
+      background: var(--bg-washi);
+      border: 1px solid var(--border);
+      color: var(--ink-sub);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .era-btn:hover, .era-btn.active {
+      background: var(--ink-main);
+      color: #FFF;
+      border-color: var(--ink-main);
+    }
+
+    /* 3-column Date Select */
+    .date-grid {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .select-wrap {
+      position: relative;
+    }
+
+    .select-wrap::after {
+      content: "▾";
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    select, input[type="text"], textarea {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--bg-washi);
+      border: 1px solid var(--border);
+      color: var(--ink-main);
+      font-family: var(--serif);
+      font-size: 0.92rem;
+      padding: 12px 28px 12px 12px;
+      border-radius: 0;
+      transition: border-color 0.2s;
+    }
+
+    textarea, input[type="text"] {
+      padding: 12px;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--ink-main);
+      background: #FFF;
+    }
+
+    .clear-btn {
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      background: none;
+      border: none;
+      border-bottom: 1px solid var(--border-strong);
+      cursor: pointer;
+      padding-bottom: 1px;
+    }
+
+    .clear-btn:hover { color: var(--ink-main); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 15px 20px;
+      font-family: var(--serif);
+      font-size: 0.96rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      border: 1px solid var(--ink-main);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.25s;
+    }
+
+    .btn-primary {
+      background: var(--ink-main);
+      color: #FFF;
+    }
+
+    .btn-primary:hover {
+      background: #333;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--ink-main);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+    }
+
+    .btn-line {
+      background: var(--line-green);
+      border-color: var(--line-green);
+      color: #FFF;
+    }
+
+    .btn-line:hover {
+      background: #23473D;
+    }
+
+    .btn-sm {
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      width: auto;
+    }
+
+    /* Chips */
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .chip {
+      padding: 10px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--ink-sub);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .chip.selected {
+      background: var(--ink-main);
+      color: #FFF;
+      border-color: var(--ink-main);
+    }
+
+    /* Mode Switch */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+      background: var(--bg-subtle);
+    }
+
+    .mode-tab {
+      padding: 11px;
+      font-family: var(--serif);
+      font-size: 0.85rem;
+      background: transparent;
+      border: none;
+      color: var(--ink-sub);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mode-tab.active {
+      background: var(--bg-card);
+      color: var(--ink-main);
+      font-weight: 600;
+    }
+
+    /* Binary Questions */
+    .q-progress {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+
+    .q-dot {
+      flex: 1;
+      height: 3px;
+      background: var(--border);
+      transition: background 0.3s;
+    }
+
+    .q-dot.done { background: var(--ink-main); }
+
+    .q-label {
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .q-text {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+      min-height: 3.4em;
+    }
+
+    .choice-stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .choice-btn {
+      text-align: left;
+      padding: 18px 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-family: var(--serif);
+      font-size: 0.96rem;
+      color: var(--ink-main);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--ink-main);
+      background: var(--bg-washi);
+    }
+
+    .choice-mark {
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.1em;
+    }
+
+    /* Tap Ritual Mode */
+    .ritual-box {
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+
+    .tap-circle {
+      width: 156px;
+      height: 156px;
+      margin: 24px auto;
+      border-radius: 50%;
+      border: 1px solid var(--ink-main);
+      background: var(--bg-washi);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s, background 0.2s;
+    }
+
+    .tap-circle:active {
+      transform: scale(0.95);
+      background: var(--ink-main);
+      color: #FFF;
+    }
+
+    .tap-count {
+      font-family: var(--sans);
+      font-size: 1.4rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+    }
+
+    .tap-hint {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    /* Hexagram Visual */
+    .hex-lines {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 8px;
+      width: 120px;
+      margin: 0 auto;
+    }
+
+    .hex-line {
+      height: 7px;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      opacity: 0;
+      transform: scaleX(0.4);
+      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hex-line.visible {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+
+    .hex-line.yang::before {
+      content: "";
+      width: 100%;
+      height: 100%;
+      background: var(--ink-main);
+    }
+
+    .hex-line.yin::before,
+    .hex-line.yin::after {
+      content: "";
+      width: 43%;
+      height: 100%;
+      background: var(--ink-main);
+    }
+
+    /* Generating View */
+    .gen-center {
+      text-align: center;
+      padding: 64px 20px;
+    }
+
+    .gen-code {
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      letter-spacing: 0.28em;
+      color: var(--ink-muted);
+      margin-top: 24px;
+    }
+
+    .gen-caption {
+      font-size: 0.92rem;
+      color: var(--ink-sub);
+      margin-top: 12px;
+    }
+
+    /* Result Header */
+    .result-hero {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--ink-main);
+      padding: 32px 24px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .stance-badge {
+      display: inline-block;
+      font-family: var(--sans);
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      padding: 4px 12px;
+      border: 1px solid currentColor;
+      margin-bottom: 16px;
+    }
+
+    .result-title-main {
+      font-size: 1.55rem;
+      font-weight: 600;
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    .result-title-sub {
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: var(--ink-sub);
+      margin-bottom: 22px;
+    }
+
+    .result-origin {
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Memo Sections */
+    .memo-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 24px 22px;
+      margin-bottom: 18px;
+    }
+
+    .memo-kicker {
+      font-family: var(--sans);
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .memo-heading {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .memo-body {
+      font-size: 0.92rem;
+      color: var(--ink-main);
+      line-height: 1.85;
+    }
+
+    .do-dont-grid {
+      display: grid;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .do-box, .dont-box {
+      padding: 16px;
+      background: var(--bg-washi);
+      border-left: 3px solid var(--ink-main);
+      font-size: 0.88rem;
+    }
+
+    .dont-box {
+      border-left-color: var(--stance-seme);
+    }
+
+    .box-label {
+      font-family: var(--sans);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .question-box {
+      background: var(--bg-subtle);
+      padding: 22px;
+      text-align: center;
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+    }
+
+    .question-text {
+      font-size: 1.02rem;
+      font-weight: 600;
+      line-height: 1.7;
+    }
+
+    /* Share Card Studio */
+    .card-studio {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 24px 20px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .ratio-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .ratio-btn {
+      font-family: var(--sans);
+      font-size: 0.74rem;
+      padding: 7px 14px;
+      background: var(--bg-washi);
+      border: none;
+      color: var(--ink-sub);
+      cursor: pointer;
+    }
+
+    .ratio-btn.active {
+      background: var(--ink-main);
+      color: #FFF;
+    }
+
+    .canvas-preview-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    #shareCanvas {
+      max-width: 100%;
+      max-height: 440px;
+      width: auto;
+      height: auto;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    }
+
+    /* LINE CTA Box */
+    .line-cta-box {
+      background: var(--bg-card);
+      border: 1px solid var(--line-green);
+      padding: 28px 22px;
+      margin-bottom: 24px;
+    }
+
+    .line-tag {
+      font-family: var(--sans);
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      color: var(--line-green);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    /* Premium Report Box */
+    .report-cta-box {
+      background: var(--ink-main);
+      color: #F7F5F0;
+      padding: 32px 24px;
+      margin-bottom: 28px;
+    }
+
+    .report-cover-preview {
+      border: 1px solid rgba(247,245,240,0.22);
+      padding: 18px;
+      margin: 18px 0 22px;
+      background: rgba(255,255,255,0.04);
+    }
+
+    .report-list {
+      list-style: none;
+      margin: 18px 0 24px;
+      font-size: 0.86rem;
+      color: #DDD9CE;
+    }
+
+    .report-list li {
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(247,245,240,0.12);
+    }
+
+    .report-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .report-price {
+      font-family: var(--sans);
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .btn-invert {
+      background: #F7F5F0;
+      color: var(--ink-main);
+      border-color: #F7F5F0;
+    }
+
+    .btn-invert:hover {
+      background: #E7E3D9;
+    }
+
+    .btn-invert-outline {
+      background: transparent;
+      color: #F7F5F0;
+      border-color: rgba(247,245,240,0.4);
+      margin-top: 10px;
+    }
+
+    .btn-invert-outline:hover {
+      background: rgba(255,255,255,0.08);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(26,26,26,0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--bg-washi);
+      border: 1px solid var(--ink-main);
+      max-width: 500px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 28px 24px;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: none;
+      border: none;
+      font-size: 1.3rem;
+      cursor: pointer;
+      color: var(--ink-sub);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink-main);
+      color: #F7F5F0;
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      padding: 12px 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 1200;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.08em;
+    }
+
+    @media (max-width: 480px) {
+      .date-grid { grid-template-columns: 1.55fr 0.9fr 0.9fr; gap: 6px; }
+      select { font-size: 0.84rem; padding: 11px 22px 11px 9px; }
+      h1 { font-size: 1.42rem; }
+      .result-title-main { font-size: 1.35rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand" onclick="resetApp()">
+        <span class="brand-logo">27code</span>
+        <span class="brand-sub">Decision Code</span>
+      </div>
+      <div class="step-indicator" id="stepIndicator">STEP 01 / 03</div>
+    </header>
+
+    <!-- STEP 1: 生年月日入力 -->
+    <section id="view-step1" class="view active">
+      <div class="eyebrow">SHUKUYO 27 × I-CHING 64</div>
+      <h1>あなたの「変わらぬ気質」と、<br>いま取るべき「次の一手」を。</h1>
+      <p class="lead">
+        平安の軍略に用いられた宿曜27宿と、二進法の原点に通じる易経64卦を現代の意思決定言語へ翻訳。45秒で、自分の足で決めるための参謀メモを生成します。
+      </p>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>あなたの生年月日（必須）</span>
+        </div>
+        <p class="panel-desc">出生時刻は不要です。年代ボタンから素早く移動できます。</p>
+        <div class="era-row" id="selfEraRow"></div>
+        <div class="date-grid">
+          <div class="select-wrap"><select id="selfYear" aria-label="誕生年"></select></div>
+          <div class="select-wrap"><select id="selfMonth" aria-label="誕生月"></select></div>
+          <div class="select-wrap"><select id="selfDay" aria-label="誕生日"></select></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>気になる相手の生年月日（任意）</span>
+          <button type="button" class="clear-btn" id="clearPartnerBtn" onclick="clearPartnerDate()" style="display:none;">入力をクリア</button>
+        </div>
+        <p class="panel-desc">上司・相棒・パートナーを入れると、消耗しない距離感と対人マトリクスを追加分析します。</p>
+        <div class="era-row" id="partnerEraRow"></div>
+        <div class="date-grid">
+          <div class="select-wrap"><select id="partnerYear" aria-label="相手の誕生年"></select></div>
+          <div class="select-wrap"><select id="partnerMonth" aria-label="相手の誕生月"></select></div>
+          <div class="select-wrap"><select id="partnerDay" aria-label="相手の誕生日"></select></div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" onclick="goStep2()">次へ進む（問いを選ぶ） →</button>
+    </section>
+
+    <!-- STEP 2: 問いの選択 -->
+    <section id="view-step2" class="view">
+      <div class="eyebrow">CONTEXT SETTING</div>
+      <h2>いま、立ち止まっている領域はどれですか？</h2>
+      <p class="lead">選択した文脈に合わせて、参謀メモの視点と「今週の1手」を調整します。</p>
+
+      <div class="chip-grid" id="categoryChips"></div>
+
+      <div class="panel">
+        <div class="panel-title"><span>いま抱えている迷い（任意・1行メモ）</span></div>
+        <p class="panel-desc">入力しなくても診断できます。</p>
+        <textarea id="dilemmaInput" rows="2" placeholder="例：今の職場で粘るべきか、環境を変えるべきか迷っている"></textarea>
+      </div>
+
+      <div style="display:grid; gap:10px;">
+        <button type="button" class="btn btn-primary" onclick="goStep3()">6つの直感へ進む →</button>
+        <button type="button" class="btn btn-secondary" onclick="showView('view-step1', 'STEP 01 / 03')">← 生年月日へ戻る</button>
+      </div>
+    </section>
+
+    <!-- STEP 3: 立卦（ハイブリッド） -->
+    <section id="view-step3" class="view">
+      <div class="eyebrow">HEXAGRAM 6-BIT</div>
+      <h2>いまの局面を、6本の線で刻みます。</h2>
+      <p class="lead">直感二択（推奨）か、静寂タップのいずれかを選んでください。</p>
+
+      <div class="mode-tabs">
+        <button type="button" class="mode-tab active" id="tabModeA" onclick="switchMode('A')">じっくり二択（6問）</button>
+        <button type="button" class="mode-tab" id="tabModeB" onclick="switchMode('B')">直感タップ（6回）</button>
+      </div>
+
+      <!-- Mode A -->
+      <div id="modeA">
+        <div class="panel">
+          <div class="q-progress" id="qProgress"></div>
+          <div class="q-label" id="qLabel">QUESTION 01 / 06（内側の状態）</div>
+          <div class="q-text" id="qText"></div>
+          <div class="choice-stack">
+            <button type="button" class="choice-btn" id="choice1" onclick="answerQuestion(1)">
+              <span id="choice1Text"></span>
+              <span class="choice-mark">陽 ————</span>
+            </button>
+            <button type="button" class="choice-btn" id="choice0" onclick="answerQuestion(0)">
+              <span id="choice0Text"></span>
+              <span class="choice-mark">陰 —— ——</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode B -->
+      <div id="modeB" style="display:none;">
+        <div class="ritual-box">
+          <p style="font-size:0.86rem; color:var(--ink-sub);">問いを心に浮かべ、「いま」と感じる瞬間に<br>下の円を6回タップしてください。</p>
+          <div class="tap-circle" id="tapCircle" onclick="handleRitualTap()">
+            <div class="tap-count" id="tapCount">0 / 6</div>
+            <div class="tap-hint">TAP HERE</div>
+          </div>
+          <div class="hex-lines" id="ritualHexPreview" style="margin-top:16px;"></div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-secondary" style="margin-top:16px;" onclick="showView('view-step2', 'STEP 02 / 03')">← 問いの選択へ戻る</button>
+    </section>
+
+    <!-- STEP 4: 生成アニメーション -->
+    <section id="view-generating" class="view">
+      <div class="gen-center">
+        <div class="hex-lines" id="genHexLines"></div>
+        <div class="gen-code" id="genCodeText">------</div>
+        <div class="gen-caption" id="genCaption">宿曜と易経の交点を読み解いています…</div>
+      </div>
+    </section>
+
+    <!-- STEP 5: 診断結果 -->
+    <section id="view-result" class="view">
+      <div class="result-hero" id="resultHero">
+        <div class="stance-badge" id="resStanceBadge">スタンス</div>
+        <div class="result-title-main" id="resMainTitle"></div>
+        <div class="result-title-sub" id="resSubTitle"></div>
+        <div class="hex-lines" id="resHexLines" style="margin: 18px auto;"></div>
+        <div class="result-origin" id="resOrigin"></div>
+      </div>
+
+      <!-- 構造の言語化 -->
+      <div class="memo-section">
+        <div class="memo-kicker">01 // STRUCTURE</div>
+        <div class="memo-heading">いま起きている構造の言語化</div>
+        <div class="memo-body" id="resStructure"></div>
+      </div>
+
+      <!-- 対人マトリクス（相手入力時のみ） -->
+      <div class="memo-section" id="resPartnerSection" style="display:none;">
+        <div class="memo-kicker">02 // RELATIONSHIP MATRIX</div>
+        <div class="memo-heading" id="resPartnerHeading">対人マトリクス分析</div>
+        <div class="memo-body" id="resPartnerBody"></div>
+      </div>
+
+      <!-- 今週の指針 -->
+      <div class="memo-section">
+        <div class="memo-kicker">ACTION STRATEGY</div>
+        <div class="memo-heading">意思決定の指針（今週の1手）</div>
+        <div class="do-dont-grid">
+          <div class="do-box">
+            <span class="box-label">DO // 今週取るべき1手</span>
+            <div id="resDo"></div>
+          </div>
+          <div class="dont-box">
+            <span class="box-label" style="color:var(--stance-seme);">DON'T // 今週避けるべき1手</span>
+            <div id="resDont"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 最後の問い -->
+      <div class="question-box">
+        <div class="memo-kicker" style="margin-bottom:10px;">FINAL QUESTION FROM STRATEGIST</div>
+        <div class="question-text" id="resFinalQuestion"></div>
+      </div>
+
+      <!-- SNSシェアカード生成 -->
+      <div class="card-studio">
+        <div class="memo-kicker">SHARE CARD</div>
+        <h2 style="font-size:1.05rem; margin-bottom:14px;">あなたの27code 栞（しおり）カード</h2>
+        <div class="ratio-switch">
+          <button type="button" class="ratio-btn active" id="ratio916" onclick="setCardRatio('9:16')">9:16（ストーリーズ）</button>
+          <button type="button" class="ratio-btn" id="ratio11" onclick="setCardRatio('1:1')">1:1（X / フィード）</button>
+        </div>
+        <div class="canvas-preview-wrap">
+          <canvas id="shareCanvas"></canvas>
+        </div>
+        <button type="button" class="btn btn-secondary" onclick="downloadShareCard()">画像を保存する（PNG）</button>
+      </div>
+
+      <!-- LINE登録誘導（本番リンク＋自動コピー） -->
+      <div class="line-cta-box">
+        <span class="line-tag">FREE DEEP-DIVE // OFFICIAL LINE</span>
+        <h2 style="font-size:1.12rem; margin-bottom:10px;" id="lineCtaHeading">あなたの気質の「隠れた罠」を受け取る</h2>
+        <p style="font-size:0.86rem; color:var(--ink-sub); margin-bottom:18px;">
+          公式LINEへ今の診断コードをそのまま送ると、無料版では書ききれなかった「消耗しやすい思考の癖」と、毎朝90秒で読める行動暦のプレビューをお届けします。
+        </p>
+        <a id="lineCtaLink" href="https://lin.ee/xQ0vqRA" target="_blank" rel="noopener noreferrer" class="btn btn-line" onclick="handleLineClick()">
+          LINEで無料深掘りを受け取る →
+        </a>
+        <p style="font-family:var(--sans); font-size:0.72rem; color:var(--ink-muted); margin-top:10px; text-align:center;">
+          ※タップすると診断コードが自動でコピーされます
+        </p>
+      </div>
+
+      <!-- 2,980円フロントレポート案内 -->
+      <div class="report-cta-box">
+        <div class="eyebrow" style="color:#B8B3A6;">PERSONAL STRATEGY MEMO</div>
+        <h2 style="font-size:1.22rem; color:#F7F5F0;">27code・完全戦略レポート</h2>
+        <p style="font-size:0.84rem; color:#CFCBC0;">
+          予言で縛るのではなく、今後1年間の意思決定と人間関係の摩耗を防ぐ、あなた専用のA4・8〜10ページ相当の戦略書。
+        </p>
+
+        <div class="report-cover-preview">
+          <div style="font-family:var(--sans); font-size:0.66rem; letter-spacing:0.15em; color:#B8B3A6;">COVER PREVIEW</div>
+          <div style="font-size:1.02rem; margin-top:6px;" id="reportCoverTitle"></div>
+          <div style="font-family:var(--sans); font-size:0.72rem; color:#B8B3A6; margin-top:4px;" id="reportCoverOrigin"></div>
+        </div>
+
+        <ul class="report-list">
+          <li>01. 本質と才能の取扱説明書（最大の武器と消耗の罠）</li>
+          <li>02. 今後1年間の時間軸マップ（攻める四半期／整える四半期）</li>
+          <li>03. 消耗しない対人マトリクス処方箋（最大3名まで）</li>
+          <li>04. いまの問いに対する30日アクション戦略（Do 3手 / Don't）</li>
+          <li>05. 参謀からの3つの問い（セルフコーチング・ワーク）</li>
+        </ul>
+
+        <div class="report-price-row">
+          <span class="report-price">¥2,980</span>
+          <span style="font-size:0.76rem; color:#B8B3A6;">（税込・買い切り / PDF保存対応）</span>
+        </div>
+
+        <button type="button" class="btn btn-invert" onclick="openModal('modalCheckout')">完全戦略レポートを申し込む</button>
+        <button type="button" class="btn btn-invert-outline" onclick="openModal('modalSample')">サンプル目次・内容を見る</button>
+      </div>
+
+      <button type="button" class="btn btn-secondary" onclick="resetApp()">最初から診断し直す</button>
+    </section>
+
+    <footer>
+      27code // SHUKUYO 27 × I-CHING 64 DECISION ENGINE
+    </footer>
+  </div>
+
+  <!-- サンプル目次モーダル -->
+  <div class="modal-backdrop" id="modalSample" onclick="closeModalOnBackdrop(event, 'modalSample')">
+    <div class="modal-card">
+      <button type="button" class="modal-close" onclick="closeModal('modalSample')">×</button>
+      <div class="eyebrow">REPORT OUTLINE</div>
+      <h2 style="font-size:1.15rem; margin-bottom:14px;">27code・完全戦略レポート 目次構成</h2>
+      <div style="font-size:0.86rem; color:var(--ink-sub); display:grid; gap:12px;">
+        <div><strong>表紙・サマリー</strong><br>あなたの現在地コード、6bit紋章、古典クレジット。</div>
+        <div><strong>第1章｜本質と才能の取扱説明書</strong><br>最大の武器、無意識の消耗パターン、パフォーマンスが上がる環境条件。</div>
+        <div><strong>第2章｜今後1年の時間軸とテーマ</strong><br>12年周期の今年の舞台と、今後12ヶ月を4四半期に分けた動き方マップ。</div>
+        <div><strong>第3章｜消耗しない対人マトリクス（最大3名）</strong><br>上司・相棒・パートナーとの距離・方向性を解剖し、境界線の引き方を明示。</div>
+        <div><strong>第4章｜いまの問いに対する意思決定戦略</strong><br>30日以内に取るべき具体的3手（1週目〜4週目）と絶対に避けるべきNG行動。</div>
+        <div><strong>第5章｜参謀からの3つの問い</strong><br>依存せず、自分の足で納得して決断するための書き出しワーク。</div>
+      </div>
+      <button type="button" class="btn btn-primary" style="margin-top:20px;" onclick="closeModal('modalSample')">閉じる</button>
+    </div>
+  </div>
+
+  <!-- デモ決済モーダル -->
+  <div class="modal-backdrop" id="modalCheckout" onclick="closeModalOnBackdrop(event, 'modalCheckout')">
+    <div class="modal-card">
+      <button type="button" class="modal-close" onclick="closeModal('modalCheckout')">×</button>
+      <div class="eyebrow">ORDER PREVIEW</div>
+      <h2 style="font-size:1.15rem; margin-bottom:10px;">完全戦略レポートのお申し込み</h2>
+      <p style="font-size:0.84rem; color:var(--ink-sub); margin-bottom:16px;">
+        ※現在はMVP公開版のため、正式決済は公式LINE経由にてご案内しております。決済代行（Pay.jp / BPM等）連携後は、ここから直接お申し込み〜自動納品まで完結します。
+      </p>
+      <div class="panel" style="padding:14px; margin-bottom:18px; font-size:0.84rem;">
+        <div><strong>商品名：</strong>27code・完全戦略レポート（PDF対応）</div>
+        <div><strong>価格：</strong>2,980円（税込・買い切り）</div>
+        <div id="checkoutCodeSummary" style="margin-top:6px; color:var(--ink-sub);"></div>
+      </div>
+      <a href="https://lin.ee/xQ0vqRA" target="_blank" rel="noopener noreferrer" class="btn btn-line" onclick="handleLineClick()">LINEでレポート案内を受け取る →</a>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div class="toast" id="toast">診断コードをコピーしました</div>
+
+  <script>
+    // ==========================================
+    // 本番公開設定（ここを書き換えるだけで一括変更）
+    // ==========================================
+    const CONFIG = {
+      BRAND_NAME: "27code",
+      LINE_URL: "https://lin.ee/xQ0vqRA",
+      APP_URL: "https://27code.vercel.app/",
+      GA4_ID: "" // 必要に応じて G-XXXXXXXXXX を設定
+    };
+
+    // ==========================================
+    // マスタデータ（宿曜27宿・対人6類型・易経64卦）
+    // ==========================================
+    const SHUKUYO_27 = [
+      { id: 0, title: "軽やかな調和の風", archetype: "調和・合意形成", origin: "角宿（かく）", guardian: "青龍", strength: "センスと社交性で場に余白を作る", key: "対等な距離感を保つ" },
+      { id: 1, title: "揺るがぬ稜線の剣", archetype: "専門探究", origin: "亢宿（こう）", guardian: "青龍", strength: "強い信念とブレない原則を貫く", key: "正論に一呼吸の余白を添える" },
+      { id: 2, title: "静かな水面の野心", archetype: "二面統合", origin: "氐宿（てい）", guardian: "青龍", strength: "穏やかな外交手腕と粘り強い実行力", key: "内心の執着を言葉にして逃がす" },
+      { id: 3, title: "人を集める大樹", archetype: "調和・合意形成", origin: "房宿（ぼう）", guardian: "青龍", strength: "品格と統率力で信頼と資源を寄せる", key: "頼られ過ぎを防ぎ弱みも開く" },
+      { id: 4, title: "空気を映す万華鏡", archetype: "異端・突破", origin: "心宿（しん）", guardian: "青龍", strength: "人の本音を見抜く直感と人心掌握", key: "役割と本心の境界線を引く" },
+      { id: 5, title: "一点を穿つ職人", archetype: "異端・突破", origin: "尾宿（び）", guardian: "青龍", strength: "妥協なき集中力と義理堅い完遂力", key: "自分の基準を他者へ強要しない" },
+      { id: 6, title: "荒野を駆ける疾風", archetype: "推進・リーダー", origin: "箕宿（き）", guardian: "青龍", strength: "豪快な突破力と枠を超える自立心", key: "率直な言葉に配慮のクッションを置く" },
+      { id: 7, title: "高みを見据える灯台", archetype: "基盤構築", origin: "斗宿（と）", guardian: "玄武", strength: "高い理想と不屈の継続力", key: "プライドを置き小さな相談をする" },
+      { id: 8, title: "静かに織り上げる機織り", archetype: "専門探究", origin: "女宿（じょ）", guardian: "玄武", strength: "勤勉な実務管理と仕組み化の知性", key: "自己評価を下げず成果を語る" },
+      { id: 9, title: "霧の奥を読む観測者", archetype: "専門探究", origin: "虚宿（きょ）", guardian: "玄武", strength: "繊細な洞察と本質を見抜く審美眼", key: "理想に期日と数値の錨を下ろす" },
+      { id: 10, title: "季節を渡る旅鳥", archetype: "専門探究", origin: "危宿（き）", guardian: "玄武", strength: "自由な発想と変化への軽やかな適応", key: "飽きと転換の周期を前提に組む" },
+      { id: 11, title: "大河を動かす舵取り", archetype: "推進・リーダー", origin: "室宿（しつ）", guardian: "玄武", strength: "圧倒的行動力と大局を描く推進力", key: "細部のケアを任せる相棒を置く" },
+      { id: 12, title: "土台を支える石垣", archetype: "基盤構築", origin: "壁宿（へき）", guardian: "玄武", strength: "誠実な支援と組織を崩さない底力", key: "縁の下の貢献を正当に可視化する" },
+      { id: 13, title: "澄んだ朝露の礼節", archetype: "調和・合意形成", origin: "奎宿（けい）", guardian: "白虎", strength: "洗練された配慮と誠実な信頼構築", key: "理想と現実の差に折れない仕組み" },
+      { id: 14, title: "流れを整える調律師", archetype: "機動力・変革", origin: "婁宿（ろう）", guardian: "白虎", strength: "段取り力と実務を最適化する器用さ", key: "便利屋化を防ぎ優先順位を示す" },
+      { id: 15, title: "局面を割る雷光", archetype: "機動力・変革", origin: "胃宿（い）", guardian: "白虎", strength: "停滞を打ち破る闘争心と独立志向", key: "勝ち負け思考を共創へ切り替える" },
+      { id: 16, title: "美意識を宿す結晶", archetype: "二面統合", origin: "昴宿（ぼう）", guardian: "白虎", strength: "研ぎ澄まされた専門性とブランド感", key: "こだわりを共有できる場を選ぶ" },
+      { id: 17, title: "大器を育てる大地", archetype: "基盤構築", origin: "畢宿（ひつ）", guardian: "白虎", strength: "実直な粘り強さと着実な蓄積力", key: "マイペースの意図を事前に伝える" },
+      { id: 18, title: "本質を射抜く望遠鏡", archetype: "調和・合意形成", origin: "觜宿（し）", guardian: "白虎", strength: "冷静な観察力と説得力ある言語化", key: "批評に終わらず解決案と組にする" },
+      { id: 19, title: "既成を壊す開拓者", archetype: "異端・突破", origin: "参宿（さん）", guardian: "白虎", strength: "変革への行動力と新規開拓の胆力", key: "壊した後の着地点を描く人と組む" },
+      { id: 20, title: "構造を解く静水", archetype: "専門探究", origin: "井宿（せい）", guardian: "朱雀", strength: "論理的思考と複雑な課題の整理力", key: "感情への共感を一言だけ先に置く" },
+      { id: 21, title: "境界を越える風", archetype: "機動力・変革", origin: "鬼宿（き）", guardian: "朱雀", strength: "純粋な直感と枠に囚われない自由さ", key: "最低限の約束と習慣を仕組み化" },
+      { id: 22, title: "一途に燃える篝火", archetype: "異端・突破", origin: "柳宿（りゅう）", guardian: "朱雀", strength: "一点集中の情熱と迷いなき推進力", key: "執着を手放し視野を広げる余白" },
+      { id: 23, title: "孤高に光る北極星", archetype: "推進・リーダー", origin: "星宿（せい）", guardian: "朱雀", strength: "独立心と唯一無二の専門性", key: "孤立を避け信頼できる少数と組む" },
+      { id: 24, title: "場へ火を灯す表現者", archetype: "推進・リーダー", origin: "張宿（ちょう）", guardian: "朱雀", strength: "華やかな発信力と人を惹く求心力", key: "注目の裏側に地道な実務を固める" },
+      { id: 25, title: "高みへ翔ける翼", archetype: "基盤構築", origin: "翼宿（よく）", guardian: "朱雀", strength: "高い向上心と細部まで磨く完遂力", key: "減点方式をやめ70点で前進を許す" },
+      { id: 26, title: "気配を編む細波", archetype: "機動力・変革", origin: "軫宿（しん）", guardian: "朱雀", strength: "細やかな気配りと高い適応力", key: "周囲への配慮で自分の軸を失わない" }
+    ];
+
+    const RELATIONSHIP_6 = {
+      mei:    { title: "鏡の共鳴", origin: "命（めい）", summary: "思考回路が鏡のように似る関係", prescription: "「言わなくても分かる」の過信を捨て、役割と合意を明文化する" },
+      gyotai: { title: "宿命の接点", origin: "業・胎（ぎょうたい）", summary: "人生や事業の節目に必然的に交差する関係", prescription: "縁の感覚に頼りすぎず、現実の約束を一つずつ積む" },
+      eishin: { title: "追い風の相棒", origin: "栄・親（えいしん）", summary: "摩擦が少なく互いの成長を押し上げる黄金比", prescription: "小さな相談と接点を増やすほど自然に成果が積み上がる" },
+      yusui:  { title: "感性の共創", origin: "友・衰（ゆうすい）", summary: "心理的安全性が高く発想が広がる同志の関係", prescription: "楽しさに流れすぎないよう、期限と実務だけ仕組み化する" },
+      kisei:  { title: "異質の化学反応", origin: "危・成（きせい）", summary: "異なる視点が盲点を補い合うビジネス最強軸", prescription: "価値観のズレを欠点ではなく情報資源として会話する" },
+      ankai:  { title: "高電圧の引力", origin: "安・壊（あんかい）", summary: "強烈な変革エネルギーと摩耗が隣り合う関係", prescription: "密着を避け、権限・役割・連絡頻度の境界線を契約レベルで引く" }
+    };
+
+    const ICHING_64 = [
+      { id: 1, bin: "111111", title: "蒼穹を駆ける時", stance: "攻め", origin: "乾為天", message: "主導権を握り大きく仕掛ける局面。独走と慢心だけ制御する" },
+      { id: 2, bin: "000000", title: "大地の器を広げる時", stance: "守り", origin: "坤為地", message: "先頭に立つより支援と土台作りに徹することで最大の信頼を得る" },
+      { id: 3, bin: "010001", title: "芽吹きの泥濘", stance: "整え", origin: "水雷屯", message: "立ち上げ初期の混乱は正常。焦って広げず信頼できる仲間を募る" },
+      { id: 4, bin: "100010", title: "霧の中で学ぶ時", stance: "守り", origin: "山水蒙", message: "視界が曇る時は無理に決めず、先達や専門家の知恵を素直に借りる" },
+      { id: 5, bin: "010111", title: "雲の切れ間を待つ時", stance: "守り", origin: "水天需", message: "実力は十分だがタイミング待ち。焦らず体力と準備を整え好機を待つ" },
+      { id: 6, bin: "111010", title: "流れを分ける堰", stance: "転換", origin: "天水訟", message: "正論で勝ち切ろうとすると消耗する。第三者を交え早期の着地点を探す" },
+      { id: 7, bin: "000010", title: "陣形を整える時", stance: "攻め", origin: "地水師", message: "感情論を排し、明確なルールと役割分担を立てて課題へ挑む" },
+      { id: 8, bin: "010000", title: "水脈が交わる時", stance: "整え", origin: "水地比", message: "一人で抱えず誰と組むかが鍵。信頼できる輪へ迷わず合流する" },
+      { id: 9, bin: "110111", title: "微風を蓄える時", stance: "守り", origin: "風天小畜", message: "一発逆転は起きない局面。足元の小さな実験と実績を丁寧に積む" },
+      { id: 10, bin: "111011", title: "薄氷を踏む礼節", stance: "整え", origin: "天沢履", message: "難題や強敵に向き合う時。礼節と手順を徹底すれば安全に抜けられる" },
+      { id: 11, bin: "000111", title: "風通しの黄金期", stance: "攻め", origin: "地天泰", message: "意思疎通が噛み合う好機。重要案件を進めつつ次の波へ備える" },
+      { id: 12, bin: "111000", title: "静かな冬籠り", stance: "転換", origin: "天地否", message: "話が噛み合わない閉塞期。無理に説得せず自分の軸と腕を磨く" },
+      { id: 13, bin: "111101", title: "篝火の下に集う時", stance: "攻め", origin: "天火同人", message: "内輪の利害を超え、共通の目的を掲げて異分野の仲間と手を組む" },
+      { id: 14, bin: "101111", title: "陽だまりの収穫期", stance: "攻め", origin: "火天大有", message: "評価と資源が集まる追い風。独占せず周囲へ還元するほど広がりが続く" },
+      { id: 15, bin: "000100", title: "実る稲穂の静けさ", stance: "整え", origin: "地山謙", message: "実績を誇示しない姿勢が最大の武器。低姿勢のまま主導権を握る" },
+      { id: 16, bin: "001000", title: "春雷の予兆", stance: "攻め", origin: "雷地豫", message: "周囲の機運が高まる時。楽観に流されず事前準備を固めて一気に動く" },
+      { id: 17, bin: "011001", title: "潮目に乗る時", stance: "整え", origin: "沢雷随", message: "自分の型に固執せず、時代や優れた相手の動きに柔軟に身を預ける" },
+      { id: 18, bin: "100110", title: "澱みを洗い流す時", stance: "転換", origin: "山風蠱", message: "先送りしてきた課題にメスを入れる時。根本原因を断ち新しく組み直す" },
+      { id: 19, bin: "000011", title: "満ち潮の始まり", stance: "攻め", origin: "地沢臨", message: "流れが味方し成果が出やすい時期。好調のうちに次のリスクも点検する" },
+      { id: 20, bin: "110000", title: "高台から見渡す時", stance: "守り", origin: "風地観", message: "すぐ動かず一段高い視点から全体構造と相手の動機を静かに観察する" },
+      { id: 21, bin: "101001", title: "結び目を断つ時", stance: "攻め", origin: "火雷噬嗑", message: "曖昧に放置していた障害やルール違反を毅然と取り除き突破する" },
+      { id: 22, bin: "100101", title: "佇まいを磨く時", stance: "整え", origin: "山火賁", message: "見せ方やデザインを整えると評価が上がる。ただし中身の伴う範囲で" },
+      { id: 23, bin: "100000", title: "枯葉を手放す時", stance: "転換", origin: "山地剥", message: "古い仕組みや執着が剥がれ落ちる時。しがみつかず不要物を潔く手放す" },
+      { id: 24, bin: "000001", title: "雪解けの第一歩", stance: "攻め", origin: "地雷復", message: "底を打ち新しい芽が出るタイミング。無理せず小さな一歩から再起動する" },
+      { id: 25, bin: "111001", title: "小細工を捨てる時", stance: "整え", origin: "天雷无妄", message: "計算や裏ワザは逆効果。本来の目的と誠実さに沿って真っ直ぐ動く" },
+      { id: 26, bin: "100111", title: "蔵を満たす時", stance: "守り", origin: "山天大畜", message: "大きな挑戦の前に知識・資金・人脈を蓄える時。過去の知見も総動員する" },
+      { id: 27, bin: "100001", title: "言葉と心身を養う時", stance: "守り", origin: "山雷頤", message: "休息と栄養補給、そして発する言葉と取り込む情報の質を見直す時期" },
+      { id: 28, bin: "011110", title: "梁が軋む限界点", stance: "転換", origin: "沢風大過", message: "負荷が限界に近い。非常手段で優先度を切り落とすか体制を大胆に変える" },
+      { id: 29, bin: "010010", title: "急流を泳ぎ切る時", stance: "守り", origin: "坎為水", message: "想定外の難関が続く局面。慌てず基本と誠実さを貫いて静かに凌ぐ" },
+      { id: 30, bin: "101101", title: "灯りを掲げる時", stance: "攻め", origin: "離為火", message: "専門性やビジョンを言葉にして外へ照らす時。感情の過熱だけ抑える" },
+      { id: 31, bin: "011100", title: "心が響き合う時", stance: "整え", origin: "沢山咸", message: "理屈より直感と共感が動く時。構えを解き相手のサインを受け取る" },
+      { id: 32, bin: "001110", title: "変わらぬ歩幅の時", stance: "守り", origin: "雷風恒", message: "派手な方針転換より、今うまくいっている習慣と約束を淡々と続ける" },
+      { id: 33, bin: "111100", title: "山へ退く時", stance: "転換", origin: "天山遯", message: "負けではなく勝てる戦場を守るための賢い撤退。傷が浅いうちに距離を取る" },
+      { id: 34, bin: "001111", title: "手綱を締める時", stance: "整え", origin: "雷天大壮", message: "勢いが強すぎて強引になりやすい。正攻法と自制心でエネルギーを導く" },
+      { id: 35, bin: "101000", title: "朝日が昇る時", stance: "攻め", origin: "火地晋", message: "評価が自然と広がる追い風。信頼できる上位者や市場へ堂々と提案する" },
+      { id: 36, bin: "000101", title: "光を懐に隠す時", stance: "守り", origin: "地火明夷", message: "周囲の理解が得にくい環境。才能をひけらかさず内に光を保ち機会を待つ" },
+      { id: 37, bin: "110101", title: "足元の灯を整える時", stance: "整え", origin: "風火家人", message: "外へ広げる前に、家族・自チーム・既存顧客との信頼とルールを固める" },
+      { id: 38, bin: "101011", title: "ズレから始める対話", stance: "整え", origin: "火沢睽", message: "意見のすれ違いが起きやすい。大きな合意を急がず小さな共通点から組む" },
+      { id: 39, bin: "010100", title: "雪道で立ち止まる時", stance: "転換", origin: "水山蹇", message: "正面突破は消耗する壁。一度止まって自己点検し、外部の知恵を借りる" },
+      { id: 40, bin: "001010", title: "氷が解ける時", stance: "攻め", origin: "雷水解", message: "詰まっていた問題が解け始める。過去を引きずらず軽やかに次の手へ動く" },
+      { id: 41, bin: "100011", title: "荷を下ろす投資期", stance: "転換", origin: "山沢損", message: "目先の利益や余分なタスクを手放すことで、将来の大きな実りを得る" },
+      { id: 42, bin: "110001", title: "帆に風を受ける時", stance: "攻め", origin: "風雷益", message: "動くほど周囲にも自分にも益が広がる絶好機。スピード感を持って決断する" },
+      { id: 43, bin: "011111", title: "迷いを断ち切る時", stance: "攻め", origin: "沢天夬", message: "決断を下す時。ただし攻撃的にならず冷静かつ明快に結論を伝える" },
+      { id: 44, bin: "111110", title: "予期せぬ風の兆し", stance: "整え", origin: "天風姤", message: "偶然の接点や小さな違和感に注意。魅力的な話ほど条件と本質を見極める" },
+      { id: 45, bin: "011000", title: "人が集う広場", stance: "攻め", origin: "沢地萃", message: "人・情報・機会が集まる時。想定外のトラブルへの備えを持ちつつ場を開く" },
+      { id: 46, bin: "000110", title: "石段を一歩ずつ登る時", stance: "攻め", origin: "地風升", message: "確かな成長期。目上の助言を活かし、一段ずつ表舞台へ歩みを進める" },
+      { id: 47, bin: "011010", title: "渇いた井戸の試練", stance: "守り", origin: "沢水困", message: "言い訳が伝わりにくい試練期。口数を減らし行動と誠実さで耐え抜く" },
+      { id: 48, bin: "010110", title: "湧き水を磨く時", stance: "守り", origin: "水風井", message: "人が自然と集まる自分のコア資産と基盤を、丁寧にメンテナンスし続ける" },
+      { id: 49, bin: "011101", title: "脱皮と刷新の時", stance: "転換", origin: "沢火革", message: "旧体制の限界。十分な準備と合意形成を経て、仕組みを根本から刷新する" },
+      { id: 50, bin: "101110", title: "三本脚で据える時", stance: "整え", origin: "火風鼎", message: "刷新後の新しい枠組みが安定する時。異質な才能を組み合わせ土台を固める" },
+      { id: 51, bin: "001001", title: "稲妻の目覚まし", stance: "整え", origin: "震為雷", message: "驚きの出来事は視点を変える合図。動揺を鎮め事実から立て直す" },
+      { id: 52, bin: "100100", title: "動かざる山の境界", stance: "守り", origin: "艮為山", message: "今は動かないことが最善解。自分の領分を守り余計な干渉を止める" },
+      { id: 53, bin: "110100", title: "渡り鳥の隊列", stance: "守り", origin: "風山漸", message: "近道は禁物。正しい手順と段階を踏むことで揺るがない成果に育つ" },
+      { id: 54, bin: "001011", title: "立ち位置を正す時", stance: "転換", origin: "雷沢帰妹", message: "焦りや感情だけで動くと不利な立場になる。契約条件と役割を冷静に正す" },
+      { id: 55, bin: "001101", title: "真昼の太陽と影", stance: "攻め", origin: "雷火豊", message: "成果が最大化する頂点。満ちた後は傾くのが常なので、今すぐ次手を打つ" },
+      { id: 56, bin: "101100", title: "見知らぬ土地の旅人", stance: "守り", origin: "火山旅", message: "新環境・転職・異動などホーム外の局面。謙虚な観察と礼節で身を守る" },
+      { id: 57, bin: "110110", title: "薫風のように届く時", stance: "整え", origin: "巽為風", message: "強引な説得より、風のように何度も柔らかく伝えて周囲を味方につける" },
+      { id: 58, bin: "011011", title: "開かれた対話の泉", stance: "整え", origin: "兌為沢", message: "率直なコミュニケーションと喜びの共有が鍵。ただし安請け合いは避ける" },
+      { id: 59, bin: "110010", title: "凍った空気を散らす時", stance: "転換", origin: "風水渙", message: "膠着した空気や古い枠組みを散らす時。大きな目的を示し心を繋ぎ直す" },
+      { id: 60, bin: "010011", title: "竹の節目を刻む時", stance: "守り", origin: "水沢節", message: "無理な節約や厳格すぎる規則は続かない。心地よく続く適正ラインを引く" },
+      { id: 61, bin: "110011", title: "嘘のない本音の響き", stance: "整え", origin: "風沢中孚", message: "駆け引きを捨て誠実な本音を示すことで、立場の違う相手の心も動かせる" },
+      { id: 62, bin: "001100", title: "低く飛ぶ小鳥の慎重", stance: "守り", origin: "雷山小過", message: "大きな勝負は避け、細部の確認・控えめな予算・丁寧な対応で堅実に進む" },
+      { id: 63, bin: "010101", title: "完成のあとの点検", stance: "守り", origin: "水火既済", message: "一区切りついた完成状態。達成後の緩みから崩れやすいため保守を徹底" },
+      { id: 64, bin: "101010", title: "まだ見ぬ対岸への一歩", stance: "整え", origin: "火水未済", message: "まだゴールではないが可能性に満ちた局面。詰めの甘さを防ぎ丁寧に渡る" }
+    ];
+
+    const CATEGORIES = ["仕事・キャリア", "職場の人間関係", "パートナーシップ", "独立・新規事業", "ただ、今の流れを知りたい"];
+
+    const QUESTIONS = [
+      { scope: "内側の状態", text: "いま、体の中に残っているのはどちらですか？", y1: "動きたい衝動", y0: "休みたい静けさ" },
+      { scope: "内側の状態", text: "いま抱えている迷いは、どう扱いたいですか？", y1: "誰かに話して整理したい", y0: "一人で静かに抱えたい" },
+      { scope: "内側の状態", text: "理想に対して、今の自分の姿勢はどちらに近いですか？", y1: "攻めている・試している", y0: "守っている・様子を見ている" },
+      { scope: "周囲の環境", text: "あなたを取り巻く周囲の空気は、いまどう見えますか？", y1: "変化や動きが速い", y0: "停滞している・重い" },
+      { scope: "周囲の環境", text: "今の環境の視界（見通し）はどちらに近いですか？", y1: "クリアに見えている", y0: "霧がかかって見えにくい" },
+      { scope: "周囲の環境", text: "関わる相手や市場の態度は、どちらに感じますか？", y1: "強い・はっきりしている", y0: "柔らかい・曖昧である" }
+    ];
+
+    const LUNAR_MONTH_START_IDX = { 1:11, 2:13, 3:15, 4:17, 5:19, 6:21, 7:24, 8:0, 9:2, 10:4, 11:7, 12:9 };
+
+    // アプリ状態
+    const state = {
+      category: CATEGORIES[0],
+      qIndex: 0,
+      bits: [], // 下位（初爻）から上位（上爻）の順で6要素
+      ritualBits: [],
+      cardRatio: "9:16",
+      result: null
+    };
+
+    // ==========================================
+    // 初期化：和暦付き3カラム生年月日UI
+    // ==========================================
+    function formatJapaneseEra(year) {
+      if (year >= 2019) return `${year}年（令和${year - 2018 === 1 ? '元' : year - 2018}）`;
+      if (year >= 1989) return `${year}年（平成${year - 1988 === 1 ? '元' : year - 1988}）`;
+      if (year >= 1926) return `${year}年（昭和${year - 1925}）`;
+      return `${year}年`;
+    }
+
+    function setupDateSelector(prefix, isOptional) {
+      const ySel = document.getElementById(prefix + "Year");
+      const mSel = document.getElementById(prefix + "Month");
+      const dSel = document.getElementById(prefix + "Day");
+      const eraRow = document.getElementById(prefix + "EraRow");
+
+      ySel.innerHTML = isOptional ? '<option value="">年（任意）</option>' : '';
+      for (let y = 1940; y <= 2015; y++) {
+        const opt = document.createElement("option");
+        opt.value = y;
+        opt.textContent = formatJapaneseEra(y);
+        ySel.appendChild(opt);
+      }
+
+      mSel.innerHTML = isOptional ? '<option value="">月</option>' : '';
+      for (let m = 1; m <= 12; m++) {
+        const opt = document.createElement("option");
+        opt.value = m;
+        opt.textContent = `${m}月`;
+        mSel.appendChild(opt);
+      }
+
+      function updateDays() {
+        const y = parseInt(ySel.value, 10) || 1990;
+        const m = parseInt(mSel.value, 10) || 1;
+        const maxDay = new Date(y, m, 0).getDate();
+        const prev = dSel.value;
+        dSel.innerHTML = isOptional ? '<option value="">日</option>' : '';
+        for (let d = 1; d <= maxDay; d++) {
+          const opt = document.createElement("option");
+          opt.value = d;
+          opt.textContent = `${d}日`;
+          dSel.appendChild(opt);
+        }
+        if (prev && parseInt(prev, 10) <= maxDay) {
+          dSel.value = prev;
+        } else if (!isOptional) {
+          dSel.value = "1";
+        }
+        if (isOptional) toggleClearBtn();
+      }
+
+      const decades = [
+        { label: "1960s", year: 1965 },
+        { label: "1970s", year: 1975 },
+        { label: "1980s", year: 1985 },
+        { label: "1990s", year: 1995 },
+        { label: "2000s", year: 2002 }
+      ];
+      eraRow.innerHTML = "";
+      decades.forEach(dec => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "era-btn";
+        btn.textContent = dec.label;
+        btn.onclick = () => {
+          ySel.value = String(dec.year);
+          if (isOptional && !mSel.value) mSel.value = "1";
+          updateDays();
+          if (isOptional && !dSel.value) dSel.value = "1";
+          eraRow.querySelectorAll(".era-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          if (isOptional) toggleClearBtn();
+        };
+        eraRow.appendChild(btn);
+      });
+
+      ySel.addEventListener("change", updateDays);
+      mSel.addEventListener("change", updateDays);
+      if (isOptional) dSel.addEventListener("change", toggleClearBtn);
+
+      if (!isOptional) {
+        ySel.value = "1990";
+        mSel.value = "6";
+        updateDays();
+        dSel.value = "15";
+      } else {
+        updateDays();
+      }
+    }
+
+    function toggleClearBtn() {
+      const hasVal = document.getElementById("partnerYear").value || document.getElementById("partnerMonth").value || document.getElementById("partnerDay").value;
+      document.getElementById("clearPartnerBtn").style.display = hasVal ? "inline-block" : "none";
+    }
+
+    function clearPartnerDate() {
+      document.getElementById("partnerYear").value = "";
+      document.getElementById("partnerMonth").value = "";
+      document.getElementById("partnerDay").value = "";
+      document.getElementById("partnerEraRow").querySelectorAll(".era-btn").forEach(b => b.classList.remove("active"));
+      toggleClearBtn();
+    }
+
+    function initCategories() {
+      const wrap = document.getElementById("categoryChips");
+      wrap.innerHTML = "";
+      CATEGORIES.forEach((cat, idx) => {
+        const el = document.createElement("button");
+        el.type = "button";
+        el.className = "chip" + (idx === 0 ? " selected" : "");
+        el.textContent = cat;
+        el.onclick = () => {
+          state.category = cat;
+          wrap.querySelectorAll(".chip").forEach(c => c.classList.remove("selected"));
+          el.classList.add("selected");
+        };
+        wrap.appendChild(el);
+      });
+    }
+
+    // ==========================================
+    // 決定論的ロジック：旧暦変換 → 宿曜27宿・対人マトリクス
+    // ==========================================
+    function getShukuyoIndex(year, month, day) {
+      const date = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
+      let lunarMonth = month;
+      let lunarDay = day;
+      try {
+        const parts = new Intl.DateTimeFormat("ja-JP-u-ca-chinese", { month: "numeric", day: "numeric" }).formatToParts(date);
+        const mPart = parts.find(p => p.type === "month");
+        const dPart = parts.find(p => p.type === "day");
+        if (mPart && dPart) {
+          const parsedM = parseInt(mPart.value.replace(/[^0-9]/g, ""), 10);
+          const parsedD = parseInt(dPart.value.replace(/[^0-9]/g, ""), 10);
+          if (!isNaN(parsedM) && parsedM >= 1 && parsedM <= 12) lunarMonth = parsedM;
+          if (!isNaN(parsedD) && parsedD >= 1 && parsedD <= 30) lunarDay = parsedD;
+        }
+      } catch (e) {
+        // Fallback: approximate solar date mapping if Intl chinese calendar unavailable
+      }
+      const startIdx = LUNAR_MONTH_START_IDX[lunarMonth] ?? 0;
+      return (startIdx + lunarDay - 1) % 27;
+    }
+
+    function calcRelationship(idxA, idxB) {
+      const d = (idxB - idxA + 27) % 27;
+      const distVal = Math.min(d, 27 - d);
+      let distance = "近距離";
+      if (distVal === 0) distance = "同宿";
+      else if (distVal >= 5 && distVal <= 8) distance = "中距離";
+      else if (distVal >= 10) distance = "遠距離";
+      else if (distVal === 9) distance = "宿命距離";
+
+      if (d === 0) return { ...RELATIONSHIP_6.mei, distance, direction: "互いに同質の鏡" };
+      if (d === 9) return { ...RELATIONSHIP_6.gyotai, distance, direction: "相手があなたの次の課題を示す「業」の配置" };
+      if (d === 18) return { ...RELATIONSHIP_6.gyotai, distance, direction: "相手があなたの土台を支える「胎」の配置" };
+
+      const mod9 = d % 9;
+      if (mod9 === 1) return { ...RELATIONSHIP_6.eishin, distance, direction: "相手があなたに機会と繁栄を運ぶ「栄」の配置" };
+      if (mod9 === 8) return { ...RELATIONSHIP_6.eishin, distance, direction: "相手が親密な信頼であなたを支える「親」の配置" };
+      if (mod9 === 7) return { ...RELATIONSHIP_6.yusui, distance, direction: "対等な仲間として刺激し合う「友」の配置" };
+      if (mod9 === 2) return { ...RELATIONSHIP_6.yusui, distance, direction: "感性で支え合い調整役となる「衰」の配置" };
+      if (mod9 === 5) return { ...RELATIONSHIP_6.kisei, distance, direction: "相手があなたの成果達成を助ける「成」の配置" };
+      if (mod9 === 4) return { ...RELATIONSHIP_6.kisei, distance, direction: "相手が異質な視点で盲点を突く「危」の配置" };
+      if (mod9 === 3) return { ...RELATIONSHIP_6.ankai, distance, direction: "あなたの影響力が強く相手のペースを揺らしやすい配置（相手が安）" };
+      return { ...RELATIONSHIP_6.ankai, distance, direction: "相手にペースを握られ消耗しやすい配置（相手が壊）" };
+    }
+
+    // ==========================================
+    // 画面遷移・立卦フロー
+    // ==========================================
+    function showView(id, stepText) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.getElementById("stepIndicator").textContent = stepText;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goStep2() {
+      showView("view-step2", "STEP 02 / 03");
+    }
+
+    function goStep3() {
+      state.qIndex = 0;
+      state.bits = [];
+      state.ritualBits = [];
+      renderQuestion();
+      renderRitualPreview();
+      showView("view-step3", "STEP 03 / 03");
+    }
+
+    function switchMode(mode) {
+      document.getElementById("tabModeA").classList.toggle("active", mode === "A");
+      document.getElementById("tabModeB").classList.toggle("active", mode === "B");
+      document.getElementById("modeA").style.display = mode === "A" ? "block" : "none";
+      document.getElementById("modeB").style.display = mode === "B" ? "block" : "none";
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.qIndex];
+      const prog = document.getElementById("qProgress");
+      prog.innerHTML = "";
+      for (let i = 0; i < 6; i++) {
+        const dot = document.createElement("div");
+        dot.className = "q-dot" + (i < state.qIndex ? " done" : "");
+        prog.appendChild(dot);
+      }
+      document.getElementById("qLabel").textContent = `QUESTION 0${state.qIndex + 1} / 06（${q.scope}）`;
+      document.getElementById("qText").textContent = q.text;
+      document.getElementById("choice1Text").textContent = q.y1;
+      document.getElementById("choice0Text").textContent = q.y0;
+    }
+
+    function answerQuestion(bit) {
+      state.bits.push(bit);
+      state.qIndex++;
+      if (state.qIndex < 6) {
+        renderQuestion();
+      } else {
+        // 下卦(0..2), 上卦(3..5) → bin文字列は上位(5..3)+下位(2..0)
+        const binStr = [state.bits[5], state.bits[4], state.bits[3], state.bits[2], state.bits[1], state.bits[0]].join("");
+        runGeneration(binStr);
+      }
+    }
+
+    function handleRitualTap() {
+      if (state.ritualBits.length >= 6) return;
+      const bit = (Date.now() + Math.floor(performance.now())) % 2;
+      state.ritualBits.push(bit);
+      renderRitualPreview();
+      if (state.ritualBits.length === 6) {
+        const b = state.ritualBits;
+        const binStr = [b[5], b[4], b[3], b[2], b[1], b[0]].join("");
+        setTimeout(() => runGeneration(binStr), 350);
+      }
+    }
+
+    function renderRitualPreview() {
+      document.getElementById("tapCount").textContent = `${state.ritualBits.length} / 6`;
+      const box = document.getElementById("ritualHexPreview");
+      box.innerHTML = "";
+      state.ritualBits.forEach(bit => {
+        const line = document.createElement("div");
+        line.className = `hex-line ${bit === 1 ? "yang" : "yin"} visible`;
+        box.appendChild(line);
+      });
+    }
+
+    // ==========================================
+    // 2.5秒の墨筆アニメーション → 結果計算
+    // ==========================================
+    function runGeneration(binStr) {
+      showView("view-generating", "ANALYZING...");
+      const container = document.getElementById("genHexLines");
+      container.innerHTML = "";
+      // binStrは上→下なので、下から順に描画する
+      const bottomUp = binStr.split("").reverse();
+      bottomUp.forEach(ch => {
+        const line = document.createElement("div");
+        line.className = `hex-line ${ch === "1" ? "yang" : "yin"}`;
+        container.appendChild(line);
+      });
+
+      const lines = container.querySelectorAll(".hex-line");
+      lines.forEach((el, idx) => {
+        setTimeout(() => {
+          el.classList.add("visible");
+          const revealed = binStr.slice(0, idx + 1).padEnd(6, "-");
+          document.getElementById("genCodeText").textContent = revealed;
+        }, 260 * (idx + 1));
+      });
+
+      setTimeout(() => {
+        computeAndRenderResult(binStr);
+        showView("view-result", "RESULT");
+      }, 2400);
+    }
+
+    function getStanceColor(stance) {
+      if (stance === "攻め") return "#A63429";
+      if (stance === "守り") return "#2B4C7E";
+      if (stance === "整え") return "#2F5D50";
+      return "#5E5D58";
+    }
+
+    function buildActionAdvice(shukuyo, hex, category) {
+      const stanceMap = {
+        "攻め": {
+          doText: `「${category}」について、完璧を待たず今週中にA4・1枚の提案または打診を外へ出すこと。あなたの強みである「${shukuyo.strength}」が最も活きる追い風です。`,
+          dontText: `勢いに任せて周囲への合意形成を省くこと。「${shukuyo.key}」を忘れずに手綱を握ってください。`,
+          question: `もし失敗の責任を誰も責めないとしたら、今週あなたが最初に踏み出したい一歩は何ですか？`
+        },
+        "守り": {
+          doText: `「${category}」で無理に結論を出さず、今週は事実とリソースの棚卸しに徹すること。静かに基盤を固めるほど、次の好機で大きく動けます。`,
+          dontText: `周囲の焦りに巻き込まれて、条件の悪い話や場当たり的な約束を引き受けること。`,
+          question: `いま動かずに守ることで、半年後のあなたに残る一番大切な資産は何ですか？`
+        },
+        "整え": {
+          doText: `「${category}」に関わるキーパーソン1名と、感情論を排した短い対話の場を設けること。前提と役割のズレを整えるだけで流れが開きます。`,
+          dontText: `「言わなくても伝わるだろう」と放置し、小さな違和感を先送りすること。`,
+          question: `いま絡まっている糸の中で、最初に1本だけ解くとしたらどの前提ですか？`
+        },
+        "転換": {
+          doText: `「${category}」において、すでに役目を終えたやり方や過剰な負担を1つだけ明確に手放すこと。勝てる戦場を守るための賢い引き際です。`,
+          dontText: `「もう少し我慢すれば変わるはず」と惰性で今の場所にしがみつき、才能を摩耗させること。`,
+          question: `半年後、今の場所で「耐え抜いた自分」と、環境ややり方を変えて「武器を振るっている自分」のどちらに投資したいですか？`
+        }
+      };
+      return stanceMap[hex.stance] || stanceMap["整え"];
+    }
+
+    function computeAndRenderResult(binStr) {
+      const sy = parseInt(document.getElementById("selfYear").value, 10);
+      const sm = parseInt(document.getElementById("selfMonth").value, 10);
+      const sd = parseInt(document.getElementById("selfDay").value, 10);
+      const selfIdx = getShukuyoIndex(sy, sm, sd);
+      const shukuyo = SHUKUYO_27[selfIdx];
+      const hex = ICHING_64.find(h => h.bin === binStr) || ICHING_64[0];
+
+      const py = document.getElementById("partnerYear").value;
+      const pm = document.getElementById("partnerMonth").value;
+      const pd = document.getElementById("partnerDay").value;
+      let partnerData = null;
+      if (py && pm && pd) {
+        const pIdx = getShukuyoIndex(parseInt(py, 10), parseInt(pm, 10), parseInt(pd, 10));
+        partnerData = {
+          shukuyo: SHUKUYO_27[pIdx],
+          rel: calcRelationship(selfIdx, pIdx)
+        };
+      }
+
+      const advice = buildActionAdvice(shukuyo, hex, state.category);
+      state.result = { shukuyo, hex, partnerData, advice };
+
+      const accent = getStanceColor(hex.stance);
+      document.getElementById("resultHero").style.borderTopColor = accent;
+      const badge = document.getElementById("resStanceBadge");
+      badge.textContent = `STANCE // ${hex.stance}`;
+      badge.style.color = accent;
+
+      document.getElementById("resMainTitle").textContent = shukuyo.title;
+      document.getElementById("resSubTitle").textContent = `× 「${hex.title}」`;
+      document.getElementById("resOrigin").textContent = `Origin: 宿曜「${shukuyo.origin}」× 易経第${hex.id}卦「${hex.origin}」[${hex.bin}]`;
+
+      const resHexBox = document.getElementById("resHexLines");
+      resHexBox.innerHTML = "";
+      hex.bin.split("").reverse().forEach(ch => {
+        const l = document.createElement("div");
+        l.className = `hex-line ${ch === "1" ? "yang" : "yin"} visible`;
+        resHexBox.appendChild(l);
+      });
+
+      const dilemma = document.getElementById("dilemmaInput").value.trim();
+      const dilemmaNote = dilemma ? `ご相談の「${dilemma}」という迷いは、能力不足ではなく` : `いま「${state.category}」で感じている引っかかりは、`;
+      document.getElementById("resStructure").innerHTML =
+        `あなたの本質である<strong>「${shukuyo.title}」</strong>（${shukuyo.archetype}）は、${shukuyo.strength}ところに最大の価値があります。<br><br>` +
+        `${dilemmaNote}現在めぐっている<strong>『${hex.title}』</strong>（${hex.stance}フェーズ）との構造的な交差点から生まれています。この局面が示す本質は、<strong>「${hex.message}」</strong>という一点に集約されます。`;
+
+      // 対人マトリクス
+      const pSec = document.getElementById("resPartnerSection");
+      if (partnerData) {
+        pSec.style.display = "block";
+        document.getElementById("resPartnerHeading").textContent =
+          `対人マトリクス：${partnerData.rel.title}（${partnerData.rel.distance}）`;
+        document.getElementById("resPartnerBody").innerHTML =
+          `相手の気質は<strong>「${partnerData.shukuyo.title}」</strong>（<em>原典：${partnerData.shukuyo.origin}</em>）。` +
+          `お二人の関係は<strong>「${partnerData.rel.title}」</strong>（<em>原典：${partnerData.rel.origin}</em>）にあたり、${partnerData.rel.summary}です。<br><br>` +
+          `<strong>【力学の方向性】</strong>${partnerData.rel.direction}。<br>` +
+          `<strong>【消耗しない処方箋】</strong>${partnerData.rel.prescription}。`;
+      } else {
+        pSec.style.display = "none";
+      }
+
+      document.getElementById("resDo").textContent = advice.doText;
+      document.getElementById("resDont").textContent = advice.dontText;
+      document.getElementById("resFinalQuestion").textContent = `「${advice.question}」`;
+
+      // LINE & レポート導線の動的更新
+      document.getElementById("lineCtaHeading").textContent = `「${shukuyo.title}」が陥りやすい隠れた罠を受け取る`;
+      document.getElementById("lineCtaLink").href = CONFIG.LINE_URL;
+      document.getElementById("reportCoverTitle").textContent = `${shukuyo.title} × 「${hex.title}」`;
+      document.getElementById("reportCoverOrigin").textContent = `[${hex.bin}] // 宿曜「${shukuyo.origin}」× 易経「${hex.origin}」`;
+      document.getElementById("checkoutCodeSummary").textContent = `対象コード：${shukuyo.title} × ${hex.title} [${hex.bin}]`;
+
+      renderShareCard();
+    }
+
+    // ==========================================
+    // SNSシェアカード Canvas 描画
+    // ==========================================
+    function setCardRatio(ratio) {
+      state.cardRatio = ratio;
+      document.getElementById("ratio916").classList.toggle("active", ratio === "9:16");
+      document.getElementById("ratio11").classList.toggle("active", ratio === "1:1");
+      renderShareCard();
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      const chars = text.split("");
+      let line = "";
+      let currY = y;
+      for (let n = 0; n < chars.length; n++) {
+        const testLine = line + chars[n];
+        if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+          ctx.fillText(line, x, currY);
+          line = chars[n];
+          currY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line, x, currY);
+      return currY;
+    }
+
+    function renderShareCard() {
+      if (!state.result) return;
+      const { shukuyo, hex } = state.result;
+      const canvas = document.getElementById("shareCanvas");
+      const ctx = canvas.getContext("2d");
+      const isTall = state.cardRatio === "9:16";
+      const W = 1080;
+      const H = isTall ? 1920 : 1080;
+      canvas.width = W;
+      canvas.height = H;
+
+      const accent = getStanceColor(hex.stance);
+
+      // 背景（和紙調）
+      ctx.fillStyle = "#F7F5F0";
+      ctx.fillRect(0, 0, W, H);
+
+      // 外枠ライン
+      ctx.strokeStyle = "#DDD9CE";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(64, 64, W - 128, H - 128);
+
+      // 上部アクセント極細ライン
+      ctx.fillStyle = accent;
+      ctx.fillRect(64, 64, W - 128, 12);
+
+      const now = new Date();
+      const ym = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, "0")}`;
+
+      // ヘッダー
+      ctx.fillStyle = "#8C8980";
+      ctx.font = "500 28px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`${CONFIG.BRAND_NAME} // ${ym}`, W / 2, isTall ? 190 : 155);
+
+      // スタンスラベル
+      ctx.fillStyle = accent;
+      ctx.font = "600 28px Inter, sans-serif";
+      ctx.fillText(`STANCE : ${hex.stance}`, W / 2, isTall ? 310 : 230);
+
+      // メインタイトル（情景メタファー）
+      ctx.fillStyle = "#1A1A1A";
+      ctx.font = "600 68px 'Shippori Mincho', serif";
+      ctx.fillText(shukuyo.title, W / 2, isTall ? 460 : 340);
+
+      ctx.fillStyle = "#5A5852";
+      ctx.font = "500 50px 'Shippori Mincho', serif";
+      ctx.fillText(`× 「${hex.title}」`, W / 2, isTall ? 555 : 420);
+
+      // 易の6本線シンボル（中央）
+      const hexW = 280;
+      const hexH = 18;
+      const hexGap = 24;
+      const startY = isTall ? 710 : 500;
+      const bitsTopDown = hex.bin.split("");
+      ctx.fillStyle = "#1A1A1A";
+      bitsTopDown.forEach((b, i) => {
+        const y = startY + i * (hexH + hexGap);
+        if (b === "1") {
+          ctx.fillRect((W - hexW) / 2, y, hexW, hexH);
+        } else {
+          const seg = hexW * 0.43;
+          ctx.fillRect((W - hexW) / 2, y, seg, hexH);
+          ctx.fillRect((W + hexW) / 2 - seg, y, seg, hexH);
+        }
+      });
+
+      // 6bitコード
+      ctx.fillStyle = "#8C8980";
+      ctx.font = "400 30px Inter, sans-serif";
+      ctx.fillText(`[ ${hex.bin.split("").join(" ")} ]`, W / 2, startY + 6 * (hexH + hexGap) + 46);
+
+      // 核心メッセージ
+      ctx.fillStyle = "#1A1A1A";
+      ctx.font = "500 36px 'Shippori Mincho', serif";
+      const msgY = isTall ? 1230 : 840;
+      wrapCanvasText(ctx, `「${hex.message}」`, W / 2, msgY, W - 240, 58);
+
+      // フッター（古典クレジット刻印）
+      ctx.strokeStyle = "#DDD9CE";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(140, H - (isTall ? 260 : 175));
+      ctx.lineTo(W - 140, H - (isTall ? 260 : 175));
+      ctx.stroke();
+
+      ctx.fillStyle = "#5A5852";
+      ctx.font = "400 24px Inter, sans-serif";
+      ctx.fillText(`Origin: 宿曜「${shukuyo.origin}」× 易経第${hex.id}卦「${hex.origin}」`, W / 2, H - (isTall ? 195 : 128));
+
+      ctx.fillStyle = "#8C8980";
+      ctx.font = "500 24px Inter, sans-serif";
+      ctx.fillText(`#${CONFIG.BRAND_NAME}`, W / 2, H - (isTall ? 135 : 88));
+    }
+
+    function downloadShareCard() {
+      const canvas = document.getElementById("shareCanvas");
+      const link = document.createElement("a");
+      link.download = `27code_${state.result.hex.bin}_${state.cardRatio.replace(":", "x")}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("栞カードをPNGで保存しました");
+    }
+
+    // ==========================================
+    // LINE本番リンクタップ時の自動コピー＆トースト
+    // ==========================================
+    function handleLineClick() {
+      if (!state.result) return;
+      const { shukuyo, hex } = state.result;
+      const text = `27code診断結果：${shukuyo.title} × ${hex.title} [${hex.bin}]`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast("診断コードをコピーしました。LINEへ貼り付けて送信してください");
+        }).catch(() => {});
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function closeModalOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function resetApp() {
+      state.qIndex = 0;
+      state.bits = [];
+      state.ritualBits = [];
+      showView("view-step1", "STEP 01 / 03");
+    }
+
+    // 初期化実行
+    window.addEventListener("DOMContentLoaded", () => {
+      setupDateSelector("self", false);
+      setupDateSelector("partner", true);
+      initCategories();
+      document.getElementById("lineCtaLink").href = CONFIG.LINE_URL;
+    });
+  </script>
+</body>
+</html>
